@@ -8,7 +8,7 @@ The unit is a player–club season. The input is one frozen Wyscout release, wit
 
 **Acceptance criteria.** Inspect one Liverpool match and two non-Liverpool matches. Verify a starter's and a substitute's minutes from raw lineups and substitutions. Check outcome tags and starting and ending coordinates for qualifying and nonqualifying passes. Generate a deterministic full-season table containing club, player, minutes, appearances, pass count and passes per 90. Reconcile one player's rate from event IDs and appearance minutes.
 
-**Verification status.** The code and notebook checks run against synthetic fixtures. This environment could not resolve the Figshare download host. The 380-match run and manual checks on real records are pending. The next iteration can use event tag 1401 as an interception proxy once the source audit shows how often and where it occurs. The shortlist will also need a team profile and a documented way to combine progression and ball-winning. [Wyscout event and tag reference](https://support.wyscout.com/matches-wyid-events)
+**Verification status.** The four fixture tests pass. On 24 November 2026, the real-data audit covered 380 matches and 643,150 events, generating 116 eligible player–club rows. The audit records three real match samples and reconciles the top row from event IDs and appearance minutes. See `audit_report.json` for source checksums and the evidence. Minutes use a nominal 90-minute clock while event counts include stoppage time. The next iteration can use event tag 1401 as an interception proxy once the source audit shows how often and where it occurs. The shortlist will also need a team profile and a documented way to combine progression and ball-winning. [Wyscout event and tag reference](https://support.wyscout.com/matches-wyid-events)
 
 ## Reproduce the audit
 
@@ -21,3 +21,15 @@ The unit is a player–club season. The input is one frozen Wyscout release, wit
    python -m unittest -v
    python scout.py data --output midfielders.csv
    ```
+
+## Repeat the real-data audit
+
+Run the following commands with Python 3.10+ from the repository root.
+
+    python audit_source.py data --download --output audit_report.json
+    python scout.py data --output midfielders.csv
+    python -m unittest -v
+
+The downloader uses fixed Figshare file IDs and reuses existing JSON files. Compare the extracted-file SHA-256 values in the generated report against the committed report to confirm the same inputs. To refresh downloads, use a new data directory. Source archives and metadata belong to Pappalardo and Massucco, Soccer match event dataset (2019), https://doi.org/10.6084/m9.figshare.c.4415000.v2.
+
+The recorded samples have substitutions at 57, 61 and 68 minutes, yielding nominal starter/substitute pairs of 57/33, 61/29 and 68/22 minutes. The top row is Chelsea midfielder Fàbregas, with 646 qualifying passes and approximately 2,309.57 minutes, giving 25.1736 per 90. This ranks the single forward-pass metric. Tactical fit still requires the team profile and ball-winning work in issue #4.
