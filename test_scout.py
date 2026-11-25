@@ -1,6 +1,6 @@
 import unittest
 
-from scout import appearance_minutes, is_forward_pass, rank_players
+from scout import appearance_minutes, is_forward_pass, is_interception, rank_players
 
 
 def sample():
@@ -43,6 +43,25 @@ def sample():
 
 
 class ScoutingTests(unittest.TestCase):
+    def test_interceptions_use_tags_across_event_types(self):
+        for event_type in ("Pass", "Duel", "Others on the ball"):
+            with self.subTest(event_type=event_type):
+                event = {"eventName": event_type, "tags": [{"id": 1401}, {"id": 1801}, {"id": 1401}]}
+                self.assertTrue(is_interception(event))
+        self.assertFalse(is_interception({"tags": []}))
+        self.assertFalse(is_interception({"tags": [{"id": 1801}]}))
+
+    def test_interception_rates_preserve_forward_pass_order(self):
+        matches, events, players = sample()
+        original = rank_players(matches, events, players, exclude_team=10, min_minutes=120)
+        events[1]["tags"] += [{"id": 1401}, {"id": 1401}]
+        events[4]["tags"].append({"id": 1401})
+        rows = rank_players(matches, events, players, exclude_team=10, min_minutes=120)
+        self.assertEqual([r["player_id"] for r in rows], [r["player_id"] for r in original])
+        self.assertEqual(rows[0]["interceptions"], 2)
+        self.assertEqual(rows[0]["interceptions_per_90"], 1.2)
+        self.assertEqual(rows[1]["interceptions"], 0)
+
     def test_forward_pass_boundary_and_accuracy(self):
         _, events, _ = sample()
         self.assertTrue(is_forward_pass(events[1]))
