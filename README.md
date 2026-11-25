@@ -33,3 +33,7 @@ Run the following commands with Python 3.10+ from the repository root.
 The downloader uses fixed Figshare file IDs and reuses existing JSON files. Compare the extracted-file SHA-256 values in the generated report against the committed report to confirm the same inputs. To refresh downloads, use a new data directory. Source archives and metadata belong to Pappalardo and Massucco, Soccer match event dataset (2019), https://doi.org/10.6084/m9.figshare.c.4415000.v2.
 
 The recorded samples have substitutions at 57, 61 and 68 minutes, yielding nominal starter/substitute pairs of 57/33, 61/29 and 68/22 minutes. The top row is Chelsea midfielder Fàbregas, with 646 qualifying passes and approximately 2,309.57 minutes, giving 25.1736 per 90. This ranks the single forward-pass metric. Tactical fit still requires the team profile and ball-winning work in issue #4.
+
+## Automated checks
+
+GitHub Actions runs `python -m unittest discover -v` on pushes and pull requests using Python 3.10 and 3.12. Run the same command locally from the repository root. The fixture tests use the standard library and need no dataset download. Open the pull request’s Checks tab to inspect the result for each Python version.
