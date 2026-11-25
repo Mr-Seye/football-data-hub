@@ -1,0 +1,3 @@
+# Notebook environment. The CLI and tests use the Python standard library.
+jupyterlab>=4.4,<5
+ipykernel>=6.29,<8

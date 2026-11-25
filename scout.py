@@ -75,10 +75,10 @@ def appearance_minutes(match, dismissals):
     return minutes
 
 
-def rank_players(matches, events, players, *, exclude_team, min_minutes=DEFAULT_MINUTES):
-    """Return deterministic player-club rows for a played regular-time sample."""
-    if not matches or min_minutes < 1:
-        raise ValueError("Provide at least one match and a positive minutes threshold")
+def validate_sample(matches, events):
+    """Reject mismatched or duplicate records before aggregating a sample."""
+    if not matches:
+        raise ValueError("Provide at least one match")
     match_ids = {match["wyId"] for match in matches}
     if len(match_ids) != len(matches):
         raise ValueError("Duplicate match identifiers")
@@ -89,6 +89,12 @@ def rank_players(matches, events, players, *, exclude_team, min_minutes=DEFAULT_
     if len({event["id"] for event in events}) != len(events):
         raise ValueError("Duplicate event identifiers")
 
+
+def rank_players(matches, events, players, *, exclude_team, min_minutes=DEFAULT_MINUTES):
+    """Return deterministic player-club rows for a played regular-time sample."""
+    if min_minutes < 1:
+        raise ValueError("Provide a positive minutes threshold")
+    validate_sample(matches, events)
     dismissals = dismissals_by_match(events)
     minutes = Counter()
     covered_matches = defaultdict(set)
