@@ -32,6 +32,11 @@ def is_forward_pass(event):
     return 0 <= start_x <= end_x <= 100 and end_x - start_x >= MIN_FORWARD_GAIN
 
 
+def is_interception(event):
+    """Identify an event carrying the source interception tag, regardless of type."""
+    return 1401 in tag_ids(event)
+
+
 def dismissals_by_match(events):
     by_match = defaultdict(dict)
     for event in events:
@@ -94,10 +99,12 @@ def rank_players(matches, events, players, *, exclude_team, min_minutes=DEFAULT_
             covered_matches[key].add(match_id)
 
     passes = Counter()
+    interceptions = Counter()
     for event in events:
         key = (event["teamId"], event["playerId"])
-        if event["matchId"] in covered_matches.get(key, ()) and is_forward_pass(event):
-            passes[key] += 1
+        if event["matchId"] in covered_matches.get(key, ()):
+            passes[key] += is_forward_pass(event)
+            interceptions[key] += is_interception(event)
 
     by_player = {player["wyId"]: player for player in players}
     rows = []
@@ -116,6 +123,8 @@ def rank_players(matches, events, players, *, exclude_team, min_minutes=DEFAULT_
             "matches": len(covered_matches[key]),
             "forward_passes": passes[key],
             "forward_passes_per_90": 90 * passes[key] / played,
+            "interceptions": interceptions[key],
+            "interceptions_per_90": 90 * interceptions[key] / played,
         })
     return sorted(rows, key=lambda row: (
         -row["forward_passes_per_90"], row["player_id"], row["club_id"]
@@ -140,13 +149,14 @@ def main():
     rows = rank_players(matches, events, players, exclude_team=liverpool_id,
                         min_minutes=args.min_minutes)
     columns = ["player_id", "player", "club_id", "club", "minutes", "matches",
-               "forward_passes", "forward_passes_per_90"]
+               "forward_passes", "forward_passes_per_90", "interceptions", "interceptions_per_90"]
     with args.output.open("w", encoding="utf-8", newline="") as destination:
         writer = csv.DictWriter(destination, fieldnames=columns)
         writer.writeheader()
         for row in rows:
             writer.writerow({**row, "club": team_names[row["club_id"]],
-                             "forward_passes_per_90": round(row["forward_passes_per_90"], 4)})
+                             "forward_passes_per_90": round(row["forward_passes_per_90"], 4),
+                             "interceptions_per_90": round(row["interceptions_per_90"], 4)})
     print(f"Wrote {len(rows)} rows to {args.output}")
 
 

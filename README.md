@@ -8,7 +8,7 @@ The unit is a player–club season. The input is one frozen Wyscout release, wit
 
 **Acceptance criteria.** Inspect one Liverpool match and two non-Liverpool matches. Verify a starter's and a substitute's minutes from raw lineups and substitutions. Check outcome tags and starting and ending coordinates for qualifying and nonqualifying passes. Generate a deterministic full-season table containing club, player, minutes, appearances, pass count and passes per 90. Reconcile one player's rate from event IDs and appearance minutes.
 
-**Verification status.** The four fixture tests pass. On 24 November 2026, the real-data audit covered 380 matches and 643,150 events, generating 116 eligible player–club rows. The audit records three real match samples and reconciles the top row from event IDs and appearance minutes. See `audit_report.json` for source checksums and the evidence. Minutes use a nominal 90-minute clock while event counts include stoppage time. The next iteration can use event tag 1401 as an interception proxy once the source audit shows how often and where it occurs. The shortlist will also need a team profile and a documented way to combine progression and ball-winning. [Wyscout event and tag reference](https://support.wyscout.com/matches-wyid-events)
+**Verification status.** The four fixture tests pass. On 24 November 2026, the real-data audit covered 380 matches and 643,150 events, generating 116 eligible player–club rows. The audit records three real match samples and reconciles the top row from event IDs and appearance minutes. See `audit_report.json` for source checksums and the evidence. Minutes use a nominal 90-minute clock while event counts include stoppage time. Interception counts and rates now use event tag 1401 across all event types. The shortlist will also need a team profile and a documented way to combine progression and ball-winning. [Wyscout event and tag reference](https://support.wyscout.com/matches-wyid-events)
 
 ## Reproduce the audit
 
@@ -37,3 +37,9 @@ The recorded samples have substitutions at 57, 61 and 68 minutes, yielding nomin
 ## Automated checks
 
 GitHub Actions runs `python -m unittest discover -v` on pushes and pull requests using Python 3.10 and 3.12. Run the same command locally from the repository root. The fixture tests use the standard library and need no dataset download. Open the pull request’s Checks tab to inspect the result for each Python version.
+
+## Interceptions
+
+The CSV includes `interceptions` and `interceptions_per_90`, counting each event with tag 1401 once. All event types qualify, including events carrying other tags. The original forward-pass ordering is retained. This observable defensive action is one component of the recruitment brief. Opponent possession and team context affect opportunities to intercept.
+
+The 2017–18 audit finds 35,336 interception-tagged events across Pass (14,016), Others on the ball (19,815), Duel (1,430), and Shot (75). The report includes raw examples and the forward-pass leader's 86 interception event IDs, reconciling to 3.3513 per 90. Counts include stoppage time and use the existing nominal-minute denominator. Run the audit and CLI commands above to reproduce both metrics. [Wyscout tag definitions](https://support.wyscout.com/matches-wyid-events)

@@ -9,7 +9,7 @@ import zipfile
 from collections import Counter
 from pathlib import Path
 
-from scout import appearance_minutes, dismissals_by_match, is_forward_pass, load_source, rank_players
+from scout import appearance_minutes, dismissals_by_match, is_forward_pass, is_interception, load_source, rank_players
 
 SOURCES = {
     "matches_England.json": (14464622, "matches_England.json"),
@@ -80,6 +80,11 @@ def audit(directory):
                 and (e["teamId"], e["playerId"]) == (leader["club_id"], leader["player_id"])
                 and is_forward_pass(e)]
     total_minutes = sum(row["minutes"] for row in appearances)
+    interception_events = [e for e in events if is_interception(e)]
+    interception_ids = [e["id"] for e in interception_events if e["matchId"] in covered
+                        and (e["teamId"], e["playerId"]) == (leader["club_id"], leader["player_id"])]
+    if len(interception_ids) != leader["interceptions"] or abs(90 * len(interception_ids) / total_minutes - leader["interceptions_per_90"]) > 1e-10:
+        raise ValueError("Interception reconciliation failed")
     if len(pass_ids) != leader["forward_passes"] or abs(90 * len(pass_ids) / total_minutes - leader["forward_passes_per_90"]) > 1e-10:
         raise ValueError("Leader reconciliation failed")
     return {
@@ -92,6 +97,10 @@ def audit(directory):
         "sample_matches": samples,
         "leader": {**leader, "club": team_names[leader["club_id"]]},
         "leader_appearances": appearances, "leader_forward_pass_event_ids": pass_ids,
+        "leader_interception_event_ids": interception_ids,
+        "interception_tag": 1401,
+        "interception_event_types": dict(Counter(e["eventName"] for e in interception_events)),
+        "interception_examples": interception_events[:3],
         "minutes_method": "Nominal 90 minutes, lineup/substitutions and timed dismissals. Stoppage-time events are included; minutes exclude added time.",
     }
 
