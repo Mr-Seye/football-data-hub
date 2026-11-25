@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from scout import appearance_minutes, dismissals_by_match, is_forward_pass, is_interception, load_source, rank_players
+from team_profiles import team_profiles
 
 SOURCES = {
     "matches_England.json": (14464622, "matches_England.json"),
@@ -81,6 +82,13 @@ def audit(directory):
                 and is_forward_pass(e)]
     total_minutes = sum(row["minutes"] for row in appearances)
     interception_events = [e for e in events if is_interception(e)]
+    profiles = team_profiles(matches, events)
+    if len(profiles) != 20 or any(row["matches"] != 38 for row in profiles):
+        raise ValueError("Expected 20 team profiles with 38 matches each")
+    if sum(row["interceptions"] for row in profiles) != len(interception_events):
+        raise ValueError("Team interception reconciliation failed")
+    if sum(row["forward_passes"] for row in profiles) != sum(is_forward_pass(e) for e in events):
+        raise ValueError("Team passing reconciliation failed")
     interception_ids = [e["id"] for e in interception_events if e["matchId"] in covered
                         and (e["teamId"], e["playerId"]) == (leader["club_id"], leader["player_id"])]
     if len(interception_ids) != leader["interceptions"] or abs(90 * len(interception_ids) / total_minutes - leader["interceptions_per_90"]) > 1e-10:
@@ -101,6 +109,7 @@ def audit(directory):
         "interception_tag": 1401,
         "interception_event_types": dict(Counter(e["eventName"] for e in interception_events)),
         "interception_examples": interception_events[:3],
+        "team_profiles": [{**row, "club": team_names[row["club_id"]]} for row in profiles],
         "minutes_method": "Nominal 90 minutes, lineup/substitutions and timed dismissals. Stoppage-time events are included; minutes exclude added time.",
     }
 

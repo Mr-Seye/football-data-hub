@@ -1204,5 +1204,187 @@
       "id": 177959254
     }
   ],
+  "team_profiles": [
+    {
+      "club_id": 1609,
+      "matches": 38,
+      "forward_passes": 5773,
+      "forward_passes_per_match": 151.92105263157896,
+      "interceptions": 1606,
+      "interceptions_per_match": 42.26315789473684,
+      "club": "Arsenal"
+    },
+    {
+      "club_id": 1610,
+      "matches": 38,
+      "forward_passes": 5599,
+      "forward_passes_per_match": 147.3421052631579,
+      "interceptions": 1575,
+      "interceptions_per_match": 41.44736842105263,
+      "club": "Chelsea"
+    },
+    {
+      "club_id": 1611,
+      "matches": 38,
+      "forward_passes": 4860,
+      "forward_passes_per_match": 127.89473684210526,
+      "interceptions": 1607,
+      "interceptions_per_match": 42.28947368421053,
+      "club": "Manchester United"
+    },
+    {
+      "club_id": 1612,
+      "matches": 38,
+      "forward_passes": 5827,
+      "forward_passes_per_match": 153.3421052631579,
+      "interceptions": 1590,
+      "interceptions_per_match": 41.8421052631579,
+      "club": "Liverpool"
+    },
+    {
+      "club_id": 1613,
+      "matches": 38,
+      "forward_passes": 3509,
+      "forward_passes_per_match": 92.34210526315789,
+      "interceptions": 1964,
+      "interceptions_per_match": 51.68421052631579,
+      "club": "Newcastle United"
+    },
+    {
+      "club_id": 1619,
+      "matches": 38,
+      "forward_passes": 4175,
+      "forward_passes_per_match": 109.86842105263158,
+      "interceptions": 1751,
+      "interceptions_per_match": 46.078947368421055,
+      "club": "Southampton"
+    },
+    {
+      "club_id": 1623,
+      "matches": 38,
+      "forward_passes": 3560,
+      "forward_passes_per_match": 93.6842105263158,
+      "interceptions": 1995,
+      "interceptions_per_match": 52.5,
+      "club": "Everton"
+    },
+    {
+      "club_id": 1624,
+      "matches": 38,
+      "forward_passes": 5504,
+      "forward_passes_per_match": 144.8421052631579,
+      "interceptions": 1537,
+      "interceptions_per_match": 40.44736842105263,
+      "club": "Tottenham Hotspur"
+    },
+    {
+      "club_id": 1625,
+      "matches": 38,
+      "forward_passes": 6633,
+      "forward_passes_per_match": 174.55263157894737,
+      "interceptions": 1292,
+      "interceptions_per_match": 34.0,
+      "club": "Manchester City"
+    },
+    {
+      "club_id": 1627,
+      "matches": 38,
+      "forward_passes": 3293,
+      "forward_passes_per_match": 86.65789473684211,
+      "interceptions": 1888,
+      "interceptions_per_match": 49.68421052631579,
+      "club": "West Bromwich Albion"
+    },
+    {
+      "club_id": 1628,
+      "matches": 38,
+      "forward_passes": 3633,
+      "forward_passes_per_match": 95.60526315789474,
+      "interceptions": 1976,
+      "interceptions_per_match": 52.0,
+      "club": "Crystal Palace"
+    },
+    {
+      "club_id": 1631,
+      "matches": 38,
+      "forward_passes": 3762,
+      "forward_passes_per_match": 99.0,
+      "interceptions": 1879,
+      "interceptions_per_match": 49.44736842105263,
+      "club": "Leicester City"
+    },
+    {
+      "club_id": 1633,
+      "matches": 38,
+      "forward_passes": 3464,
+      "forward_passes_per_match": 91.15789473684211,
+      "interceptions": 1690,
+      "interceptions_per_match": 44.473684210526315,
+      "club": "West Ham United"
+    },
+    {
+      "club_id": 1639,
+      "matches": 38,
+      "forward_passes": 3169,
+      "forward_passes_per_match": 83.39473684210526,
+      "interceptions": 1849,
+      "interceptions_per_match": 48.6578947368421,
+      "club": "Stoke City"
+    },
+    {
+      "club_id": 1644,
+      "matches": 38,
+      "forward_passes": 3941,
+      "forward_passes_per_match": 103.71052631578948,
+      "interceptions": 1769,
+      "interceptions_per_match": 46.55263157894737,
+      "club": "Watford"
+    },
+    {
+      "club_id": 1646,
+      "matches": 38,
+      "forward_passes": 3441,
+      "forward_passes_per_match": 90.55263157894737,
+      "interceptions": 2011,
+      "interceptions_per_match": 52.921052631578945,
+      "club": "Burnley"
+    },
+    {
+      "club_id": 1651,
+      "matches": 38,
+      "forward_passes": 3638,
+      "forward_passes_per_match": 95.73684210526316,
+      "interceptions": 1870,
+      "interceptions_per_match": 49.21052631578947,
+      "club": "Brighton & Hove Albion"
+    },
+    {
+      "club_id": 1659,
+      "matches": 38,
+      "forward_passes": 4086,
+      "forward_passes_per_match": 107.52631578947368,
+      "interceptions": 1848,
+      "interceptions_per_match": 48.63157894736842,
+      "club": "AFC Bournemouth"
+    },
+    {
+      "club_id": 1673,
+      "matches": 38,
+      "forward_passes": 3648,
+      "forward_passes_per_match": 96.0,
+      "interceptions": 1914,
+      "interceptions_per_match": 50.36842105263158,
+      "club": "Huddersfield Town"
+    },
+    {
+      "club_id": 10531,
+      "matches": 38,
+      "forward_passes": 3665,
+      "forward_passes_per_match": 96.44736842105263,
+      "interceptions": 1725,
+      "interceptions_per_match": 45.39473684210526,
+      "club": "Swansea City"
+    }
+  ],
   "minutes_method": "Nominal 90 minutes, lineup/substitutions and timed dismissals. Stoppage-time events are included; minutes exclude added time."
 }

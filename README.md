@@ -43,3 +43,28 @@ GitHub Actions runs `python -m unittest discover -v` on pushes and pull requests
 The CSV includes `interceptions` and `interceptions_per_90`, counting each event with tag 1401 once. All event types qualify, including events carrying other tags. The original forward-pass ordering is retained. This observable defensive action is one component of the recruitment brief. Opponent possession and team context affect opportunities to intercept.
 
 The 2017–18 audit finds 35,336 interception-tagged events across Pass (14,016), Others on the ball (19,815), Duel (1,430), and Shot (75). The report includes raw examples and the forward-pass leader's 86 interception event IDs, reconciling to 3.3513 per 90. Counts include stoppage time and use the existing nominal-minute denominator. Run the audit and CLI commands above to reproduce both metrics. [Wyscout tag definitions](https://support.wyscout.com/matches-wyid-events)
+
+## Local setup
+
+Use Python 3.10 or newer. Create a virtual environment from the repository root and install the notebook tools.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m unittest discover -v
+.venv\Scripts\python -m jupyterlab
+```
+
+On macOS or Linux, use `.venv/bin/python` in place of `.venv\Scripts\python`. Open `source_audit.ipynb` in JupyterLab. The default notebook uses synthetic fixtures. Follow the real-data audit commands above and set `USE_FIXTURE = False` to inspect the downloaded season.
+
+The command-line scripts and tests use the Python standard library. `requirements.txt` provides JupyterLab and its Python kernel with compatible major-version bounds. It is a dependency specification rather than a complete environment lock.
+
+## Team profiles
+
+```powershell
+python team_profiles.py data --output team_profiles.csv
+```
+
+Each CSV row covers one club's full 2017–18 league season. It includes match coverage, completed forward-pass and interception totals, and rates per match. Team totals include all events assigned to that club in its matches, across player roles. Every club has 38 matches, including Liverpool. The audit report stores the 20 profiles and checks their totals against the underlying event counts.
+
+Liverpool records 5,827 qualifying forward passes and 1,590 interception-tagged events, equivalent to 153.3421 and 41.8421 per match. These describe event activity in the covered season. Opponent possession, game state and player roles affect these rates. The next step is to define how these team observations inform a role-specific recruitment brief.
