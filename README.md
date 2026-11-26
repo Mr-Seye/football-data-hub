@@ -68,3 +68,19 @@ python team_profiles.py data --output team_profiles.csv
 Each CSV row covers one club's full 2017–18 league season. It includes match coverage, completed forward-pass and interception totals, and rates per match. Team totals include all events assigned to that club in its matches, across player roles. Every club has 38 matches, including Liverpool. The audit report stores the 20 profiles and checks their totals against the underlying event counts.
 
 Liverpool records 5,827 qualifying forward passes and 1,590 interception-tagged events, equivalent to 153.3421 and 41.8421 per match. These describe event activity in the covered season. Opponent possession, game state and player roles affect these rates. The next step is to define how these team observations inform a role-specific recruitment brief.
+
+## Midfield recruitment brief
+
+```powershell
+python recruitment.py data --team Liverpool --passing-weight 0.5 --top 5 --output shortlist.json
+```
+
+The brief prioritizes forward passing and interceptions by broadly classified midfielders. It uses the same 900-minute player–club cutoff and excludes the target club. `--min-minutes` changes the cutoff. The JSON records coverage dates, source checksums, the eligible cohort, raw metrics, score contributions and the target team's observed profile. `recruitment_example.json` is the full-season default example.
+
+Equal weights are an analyst-selected starting assumption. Set `--passing-weight` between zero and one. The interception weight is the remainder. Team profile percentiles describe the target among the 20 clubs. Player percentiles compare each candidate with the other eligible player–club rows. The target team's rates provide context for deciding the brief, while the analyst specifies the scoring priorities.
+
+For each player metric, percentile = 100 × (number of lower-valued peers + half the number of equal-valued peers) / number of peers. Tied metrics share a rank, and a singleton cohort receives 50. The score is passing weight × passing percentile + interception weight × interception percentile. Contributions sum to the score. Equal scores are ordered by player ID then club ID. Changing the minutes cutoff changes the comparison cohort. A player represented at multiple clubs can have multiple eligible rows.
+
+The report compares passing weights of 0, 0.5 and 1 on the same eligible cohort. In the default historical example, the leaders are Ndidi for interceptions alone, Matić for equal weights, and Fàbregas for passing alone. All five default candidates' interception counts and per-90 rates were reconciled to source events and appearance minutes.
+
+The 380-match season ends on 13 May 2018, and these are retrospective comparisons. Broad source roles, nominal minutes and unadjusted event rates limit the model. Evaluating tactical fit requires role-specific evidence and consideration of possession, opposition and off-ball behaviour. Historical eligibility does not establish transfer availability or affordability. The current score measures performance against the selected two-metric brief.
