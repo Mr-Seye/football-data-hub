@@ -36,7 +36,7 @@ The recorded samples have substitutions at 57, 61 and 68 minutes, yielding nomin
 
 ## Automated checks
 
-GitHub Actions runs `python -m unittest discover -v` on pushes and pull requests using Python 3.10 and 3.12. Run the same command locally from the repository root. The fixture tests use the standard library and need no dataset download. Open the pull request’s Checks tab to inspect the result for each Python version.
+GitHub Actions runs `python -m unittest discover -v` on pushes and pull requests using Python 3.10 and 3.12. Run the same command locally from the repository root. CI installs requirements.txt before running the fixture tests. The tests need no dataset download. Open the pull request’s Checks tab to inspect the result for each Python version.
 
 ## Interceptions
 
@@ -46,7 +46,7 @@ The 2017–18 audit finds 35,336 interception-tagged events across Pass (14,016)
 
 ## Local setup
 
-Use Python 3.10 or newer. Create a virtual environment from the repository root and install the notebook tools.
+Use Python 3.10 or newer. Create a virtual environment from the repository root and install the project dependencies.
 
 ```powershell
 python -m venv .venv
@@ -57,7 +57,7 @@ python -m venv .venv
 
 On macOS or Linux, use `.venv/bin/python` in place of `.venv\Scripts\python`. Open `source_audit.ipynb` in JupyterLab. The default notebook uses synthetic fixtures. Follow the real-data audit commands above and set `USE_FIXTURE = False` to inspect the downloaded season.
 
-The command-line scripts and tests use the Python standard library. `requirements.txt` provides JupyterLab and its Python kernel with compatible major-version bounds. It is a dependency specification rather than a complete environment lock.
+The analytical command-line scripts use the Python standard library. The Parquet ETL also uses pandas and PyArrow. `requirements.txt` includes these dependencies alongside JupyterLab and its Python kernel with compatible major-version bounds. It is a dependency specification rather than a complete environment lock.
 
 ## Team profiles
 
@@ -84,3 +84,20 @@ For each player metric, percentile = 100 × (number of lower-valued peers + half
 The report compares passing weights of 0, 0.5 and 1 on the same eligible cohort. In the default historical example, the leaders are Ndidi for interceptions alone, Matić for equal weights, and Fàbregas for passing alone. All five default candidates' interception counts and per-90 rates were reconciled to source events and appearance minutes.
 
 The 380-match season ends on 13 May 2018, and these are retrospective comparisons. Broad source roles, nominal minutes and unadjusted event rates limit the model. Evaluating tactical fit requires role-specific evidence and consideration of possession, opposition and off-ball behaviour. Historical eligibility does not establish transfer availability or affordability. The current score measures performance against the selected two-metric brief.
+
+## Publish curated Parquet tables
+
+```powershell
+python -m pip install -r requirements.txt
+python etl.py data --output-dir curated
+```
+
+The ETL prints a snapshot directory under `curated/<snapshot-id>/`. It contains `team_season_metrics.parquet`, `midfielder_season_metrics.parquet` and `manifest.json`. Both tables include `season_id` and `club_id`. The team table has one row per club-season, keyed by season and club. The midfielder table has one row per eligible player-club-season, keyed by season, club and player. It includes every club, including Liverpool, and uses the source main role and a default 900-minute cutoff. `--min-minutes` changes this cutoff.
+
+The full-season run produced 20 team rows and 121 midfielder rows. Excluding Liverpool from the midfielder table yields the 116-row recruitment cohort. Metric definitions and nominal minutes match the existing analytical scripts. Names are retained from the source metadata. Explicit Arrow schemas preserve integer IDs and counts, floating-point rates, and string labels. Parquet files use Snappy compression and omit the pandas index.
+
+The manifest records table schemas, row counts, Parquet checksums, logical content checksums, source-file checksums, transformation-code checksums, the minutes threshold and Python/pandas/PyArrow versions. These values determine the snapshot identifier. Identical inputs, code, configuration and environment reuse the existing verified snapshot. Code or environment changes can produce a new identifier.
+
+Publication writes and verifies both tables and the manifest in a temporary directory on the same filesystem, then renames the complete directory into place. Failed writes preserve earlier snapshots. Concurrent identical runs converge on the same checked snapshot. Readers should consume a returned snapshot path and ignore `.staging-*` directories left by an interrupted process. A rerun reports a corrupted published snapshot and preserves it for investigation. Use a new output directory to rebuild cleanly.
+
+This local publication step prepares the tables and provenance for the S3/Athena pipeline in issue #3. The next infrastructure step will place each table under its own S3 location and register its schema in the Glue Data Catalog.
