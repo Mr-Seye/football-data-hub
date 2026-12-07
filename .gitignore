@@ -8,3 +8,11 @@ team_profiles.csv
 shortlist.json
 
 curated/
+
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfplan
+infra/tfplan
+infra/tests/fixture/
+infra/tests/fixture-corrupt/

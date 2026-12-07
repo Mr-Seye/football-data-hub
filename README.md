@@ -101,3 +101,7 @@ The manifest records table schemas, row counts, Parquet checksums, logical conte
 Publication writes and verifies both tables and the manifest in a temporary directory on the same filesystem, then renames the complete directory into place. Failed writes preserve earlier snapshots. Concurrent identical runs converge on the same checked snapshot. Readers should consume a returned snapshot path and ignore `.staging-*` directories left by an interrupted process. A rerun reports a corrupted published snapshot and preserves it for investigation. Use a new output directory to rebuild cleanly.
 
 This local publication step prepares the tables and provenance for the S3/Athena pipeline in issue #3. The next infrastructure step will place each table under its own S3 location and register its schema in the Glue Data Catalog.
+
+## AWS analytics foundation
+
+The `infra` Terraform configuration provisions S3 storage, explicit Glue tables and an Athena workgroup for one curated snapshot. It uploads both Parquet marts and their manifest, with checksum checks before registration. Start with [the AWS deployment guide](infra/README.md) for account configuration, mock tests, deployment, verification queries and teardown. The default region is `eu-west-2`, and the workgroup has a configurable 100 MiB per-query scan cutoff.
