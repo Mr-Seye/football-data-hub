@@ -85,6 +85,18 @@ The report compares passing weights of 0, 0.5 and 1 on the same eligible cohort.
 
 The 380-match season ends on 13 May 2018, and these are retrospective comparisons. Broad source roles, nominal minutes and unadjusted event rates limit the model. Evaluating tactical fit requires role-specific evidence and consideration of possession, opposition and off-ball behaviour. Historical eligibility does not establish transfer availability or affordability. The current score measures performance against the selected two-metric brief.
 
+### Reuse a published snapshot
+
+Once you have a snapshot from the ETL below, use its directory as the input. You can explore another club or change the scoring weights without loading the raw events again.
+
+```powershell
+python snapshot_report.py curated/<snapshot-id> --team Liverpool --passing-weight 0.5 --top 5 --output shortlist.json
+```
+
+Replace `<snapshot-id>` with the ID printed by the ETL. The reader checks both files against the manifest before scoring. Choose an exact covered club name, ignoring case and surrounding spaces. An unmatched or ambiguous name produces an error with the covered clubs. The target club is excluded before computing player percentiles. The minutes cutoff comes from the snapshot because players below it have already been filtered out. Publish a new snapshot to change the cutoff.
+
+Both paths use the same scoring and sensitivity calculations. The snapshot report includes its ID, source checksums, season ID and match count. Each match contributes two team appearances. The marts omit match dates, which remain available in the raw-event report.
+
 ## Publish curated Parquet tables
 
 ```powershell
