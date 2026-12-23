@@ -26,11 +26,11 @@ The unit is a player–club season. The input is one frozen Wyscout release, wit
 
 Run the following commands with Python 3.10+ from the repository root.
 
-    python audit_source.py data --download --output audit_report.json
+    python audit_source.py data --download
     python scout.py data --output midfielders.csv
     python -m unittest -v
 
-The downloader uses fixed Figshare file IDs and reuses existing JSON files. Compare the extracted-file SHA-256 values in the generated report against the committed report to confirm the same inputs. To refresh downloads, use a new data directory. Source archives and metadata belong to Pappalardo and Massucco, Soccer match event dataset (2019), https://doi.org/10.6084/m9.figshare.c.4415000.v2.
+The downloader uses fixed Figshare file IDs and reuses existing JSON files. By default the audit writes `data/audit_report.json`, keeping the reviewed `audit_report.json` at the repository root intact. The full-season ETL checks the bytes of each extracted file against the reviewed SHA-256 values before parsing it. A missing or changed file stops publication, even if the JSON still looks valid. This includes changes to whitespace or encoding. To recover, rerun the download command with a fresh directory and point the ETL there. For a deliberate source revision, review the new checksums, coverage, sample events and metric changes before replacing the committed report in a separate change. Source archives and metadata belong to Pappalardo and Massucco, Soccer match event dataset (2019), https://doi.org/10.6084/m9.figshare.c.4415000.v2.
 
 The recorded samples have substitutions at 57, 61 and 68 minutes, yielding nominal starter/substitute pairs of 57/33, 61/29 and 68/22 minutes. The top row is Chelsea midfielder Fàbregas, with 646 qualifying passes and approximately 2,309.57 minutes, giving 25.1736 per 90. This ranks the single forward-pass metric. Tactical fit still requires the team profile and ball-winning work in issue #4.
 
