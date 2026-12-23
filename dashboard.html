@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$club midfield shortlist · Football Data Hub</title>
+<style>
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; color: #132d30; background: #f4f6f3; font: 15px/1.45 "Segoe UI", sans-serif;
+         font-variant-numeric: tabular-nums }
+  main, header div { width: min(1120px, 92%); margin: auto }
+  header { background: #102e31; color: #fff }
+  header div, .intro, .metric div, .toolbar { display:flex; align-items:center; gap: 12px }
+  header div { height: 62px; font-size: 17px; font-weight: 650; letter-spacing: -.5px }
+  header span { margin-left:auto; font-size: 13px; font-weight: 500; letter-spacing: .2px }
+  h1, h2, p, dl, dd { margin: 0 }
+  .intro, .toolbar, .metric div { justify-content: space-between }
+  .intro { padding: 40px 0; flex-wrap:wrap; gap:24px }
+  h1 { font-size:clamp(29px, 4vw, 44px); letter-spacing:-.055em; line-height:1.15; margin: 8px 0 10px }
+  .eyebrow, .columns, .weights { font-size: 11px; font-weight:700; text-transform:uppercase; letter-spacing:1.4px }
+  .eyebrow { color: #087254 }
+  p, dt, .columns, small { color:#516565 }
+  dl { display:flex; gap: 26px; border-left: 1px solid #cdd9d4; padding-left: 26px }
+  dt, .metric, small { font-size: 13px }
+  dd { font-size: 26px; font-weight: 650; letter-spacing: -1px }
+  .toolbar { border-top: 1px solid #cdd9d4; padding: 22px 0 16px; flex-wrap:wrap }
+  h2 { font-size: 22px; letter-spacing: -.7px }
+  button { color: inherit; font: inherit; background:transparent; border:0; cursor:pointer }
+  button:focus-visible { outline: 3px solid #2365d8; outline-offset: -3px }
+  nav { display:flex; padding:4px; border-radius:10px; background:#e3eae6 }
+  nav button { padding: 8px 15px; font-size:14px; font-weight: 600; border-radius:7px }
+  nav button:hover { background:#f7faf9 }
+  nav button[aria-pressed=true] { background:#125747; color:#fff }
+  .scenario { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr); gap:20px; align-items:start }
+  .ranking, article { background:white; border-radius: 15px; overflow:hidden }
+  .ranking { border:1px solid #dae3de }
+  .weights { padding:18px 22px; color:#125747 }
+  .ranking button, .columns { display:grid; grid-template-columns: 8% 42% 18% 17% 15%;
+    align-items:center; text-align:right; width:100%; padding: 14px 22px }
+  .ranking button span:nth-child(2), article h2 { overflow-wrap:anywhere }
+  .columns { background:#f5f8f6; letter-spacing:.55px; padding-block:11px }
+  .ranking span:nth-child(-n+2) { text-align:left }
+  .ranking button { border-top:1px solid #e8edea }
+  .ranking button span:first-child { color:#617271; font-size:13px }
+  .ranking button:hover { background:#f5faf7 }
+  .ranking button[aria-pressed=true] { background:#e5f6ee; box-shadow:inset 4px 0 #15845d }
+  .ranking button > b { color:#076346; font-size:17px }
+  small { display:block }
+  .ranking p { padding:24px }
+  article { padding:26px 28px; background: #102e31; color:#c2d6d5 }
+  article .eyebrow { color:#83ecc1 }
+  article h2 { font-size: 29px; color:white; margin-top:8px }
+  .score { margin:10px 0; color:#c2d6d5 }
+  .score strong { color:#fff; font-size:46px; letter-spacing:-2px }
+  .metric { margin: 19px 0 }
+  .metric b { color:white; font-size:15px }
+  .track { background:#355256; height:7px; border-radius:5px; margin:8px 0 6px }
+  .track span { height:100%; border-radius:5px; background:currentColor }
+  .passing strong, .passing .track { color:#83ecc1 }
+  .interception strong, .interception .track { color:#ffca79 }
+  article p { color:#c2d6d5; font-size:13px; border-top:1px solid #355256; padding-top:16px }
+  details { padding:18px 0; font-size:14px }
+  summary { cursor:pointer; font-weight:600 }
+  details p { margin-top:10px; overflow-wrap:anywhere; max-width:92ch }
+  footer { font-size:12px; color:#546966; padding:14px 0 30px; border-top:1px solid #cdd9d4 }
+  @media(max-width:850px) {
+    .scenario { grid-template-columns:1fr }
+    .intro { padding:25px 0 }
+    dl { padding:0; border:0 }
+  }
+  @media(max-width:540px) {
+    header div { font-size:15px; gap:6px }
+    header span { font-size:11px }
+    nav { width:100% }
+    nav button { flex:1; font-size:12px; padding:7px 4px }
+    .ranking button, .columns { padding:12px 9px; grid-template-columns: 8% 37% 20% 18% 17% }
+    .ranking button, .ranking button > b { font-size:13px }
+    .weights, .columns { font-size:10px; letter-spacing:0 }
+    .weights { padding:14px 9px }
+    small, .ranking button span:first-child { font-size:11px }
+    dl { gap:16px }
+    dt { font-size:12px }
+  }
+</style>
+<header><div>
+  <svg aria-hidden="true" width="35" height="26" viewBox="0 0 36 26" fill="none" stroke="#83ecc1" stroke-width="1.6">
+    <rect x="1" y="1" width="34" height="24" rx="3"/><path d="M18 1v24M1 7h6v12H1m34 0h-6V7h6"/>
+    <circle cx="18" cy="13" r="5"/>
+  </svg>
+  Football Data Hub <span>Premier League &nbsp; / &nbsp; 2017–18</span>
+</div></header>
+<main>
+  <div class="intro">
+    <div>
+      <div class="eyebrow">Historical recruitment brief</div>
+      <h1>$club midfield shortlist</h1>
+      <p>$count eligible player–club records &middot; $minutes+ minutes at one club &middot; $club excluded</p>
+    </div>
+    <dl aria-label="$club team profile">
+      <div><dt>Matches</dt><dd>$matches</dd></div>
+      <div><dt>Fwd passes / match</dt><dd>$passing</dd></div>
+      <div><dt>Int / match</dt><dd>$interceptions</dd></div>
+    </dl>
+  </div>
+  <div class="toolbar">
+    <h2>Candidate rankings</h2>
+    <nav aria-label="Scoring priorities">$controls</nav>
+  </div>
+  $panels
+  <details>
+    <summary>How to read these scores</summary>
+    <p>Fwd / 90 counts successful passes advancing at least 10 percentage points along the pitch per 90 minutes.
+       Int / 90 counts events tagged as interceptions per 90 minutes. Team figures use all roles per match.</p>
+    <p>$interpretation</p>
+    <p>Report source &middot; $source</p>
+  </details>
+  <footer>Wyscout &middot; Pappalardo and Massucco, Soccer match event dataset (2019) &middot; doi.org/10.6084/m9.figshare.c.4415000.v2</footer>
+</main>
+<script>
+  for (const button of document.querySelectorAll("button[data-group]")) {
+    button.addEventListener("click", () => {
+      for (const peer of document.querySelectorAll("button[data-group]")) {
+        if (peer.dataset.group !== button.dataset.group) continue;
+        peer.setAttribute("aria-pressed", String(peer === button));
+        document.getElementById(peer.getAttribute("aria-controls")).hidden = peer !== button;
+      }
+    });
+  }
+</script>
+</html>

@@ -1,6 +1,29 @@
 # Football Data Hub
 
-## First milestone
+How does the midfield shortlist for Liverpool change when a scout prioritises forward passes over interceptions? This project traces a historical recruitment question from Wyscout event IDs through team and player metrics to a ranked shortlist.
+
+## Try the scouting dashboard
+
+From the repository root, run the following command with Python 3.10 or newer. The demo uses the checked-in [Liverpool report](recruitment_example.json) and the standard library. It runs offline without AWS credentials or the original dataset.
+
+```sh
+python dashboard.py
+```
+
+Open `shortlist.html` in a browser. Select a midfielder to inspect their minutes, counts, percentile ranks and weighted points. Switch from **Balanced** to **Interceptions only** or **Passing only** to see why the leader changes from Matić to Ndidi or Fàbregas. Each view draws on rankings computed across the entire eligible cohort. Re-ranking just the five visible players would miss Ndidi.
+
+To explore another club, generate a JSON report using the [recruitment command](#midfield-recruitment-brief) below, then run `python dashboard.py shortlist.json`. The generated HTML includes the report's chosen weights and the three standard scenarios. It embeds the player data in the file, so anyone with a copy can see it. Open the generated file directly. The repository's `dashboard.html` is the template.
+
+## From events to a shortlist
+
+| Stage | What to inspect |
+| --- | --- |
+| [Source audit](#repeat-the-real-data-audit) | Trace a per-90 rate back to match events and appearances. |
+| [Team profiles](#team-profiles) | Compare Liverpool's activity with the other 19 clubs. |
+| [Recruitment brief](#midfield-recruitment-brief) | See how the cutoff, exclusions and weights affect the result. |
+| [Parquet publication](#publish-curated-parquet-tables) | Inspect the two reusable tables and the snapshot manifest. |
+
+## Original passing benchmark
 
 A recruitment analyst wants to explore which players from other Premier League clubs might have suited a Liverpool midfield brief in 2017–18. The full brief prioritizes ball progression and ball-winning. This milestone measures one part of that brief by ranking broadly classified midfielders by completed forward passes per 90.
 
@@ -8,7 +31,7 @@ The unit is a player–club season. The input is one frozen Wyscout release, wit
 
 **Acceptance criteria.** Inspect one Liverpool match and two non-Liverpool matches. Verify a starter's and a substitute's minutes from raw lineups and substitutions. Check outcome tags and starting and ending coordinates for qualifying and nonqualifying passes. Generate a deterministic full-season table containing club, player, minutes, appearances, pass count and passes per 90. Reconcile one player's rate from event IDs and appearance minutes.
 
-**Verification status.** The four fixture tests pass. On 24 November 2026, the real-data audit covered 380 matches and 643,150 events, generating 116 eligible player–club rows. The audit records three real match samples and reconciles the top row from event IDs and appearance minutes. See `audit_report.json` for source checksums and the evidence. Minutes use a nominal 90-minute clock while event counts include stoppage time. Interception counts and rates now use event tag 1401 across all event types. The shortlist will also need a team profile and a documented way to combine progression and ball-winning. [Wyscout event and tag reference](https://support.wyscout.com/matches-wyid-events)
+**Verification status.** The four fixture tests pass. On 24 November 2026, the real-data audit covered 380 matches and 643,150 events, generating 116 eligible player–club rows. The audit records three real match samples and reconciles the top row from event IDs and appearance minutes. See `audit_report.json` for source checksums and the evidence. Minutes use a nominal 90-minute clock while event counts include stoppage time. Interception counts and rates now use event tag 1401 across all event types. The recruitment brief below combines both metrics and includes the target club's profile. [Wyscout event and tag reference](https://support.wyscout.com/matches-wyid-events)
 
 ## Reproduce the audit
 
@@ -32,7 +55,7 @@ Run the following commands with Python 3.10+ from the repository root.
 
 The downloader uses fixed Figshare file IDs and reuses existing JSON files. By default the audit writes `data/audit_report.json`, keeping the reviewed `audit_report.json` at the repository root intact. The full-season ETL checks the bytes of each extracted file against the reviewed SHA-256 values before parsing it. A missing or changed file stops publication, even if the JSON still looks valid. This includes changes to whitespace or encoding. To recover, rerun the download command with a fresh directory and point the ETL there. For a deliberate source revision, review the new checksums, coverage, sample events and metric changes before replacing the committed report in a separate change. Source archives and metadata belong to Pappalardo and Massucco, Soccer match event dataset (2019), https://doi.org/10.6084/m9.figshare.c.4415000.v2.
 
-The recorded samples have substitutions at 57, 61 and 68 minutes, yielding nominal starter/substitute pairs of 57/33, 61/29 and 68/22 minutes. The top row is Chelsea midfielder Fàbregas, with 646 qualifying passes and approximately 2,309.57 minutes, giving 25.1736 per 90. This ranks the single forward-pass metric. Tactical fit still requires the team profile and ball-winning work in issue #4.
+The recorded samples have substitutions at 57, 61 and 68 minutes, yielding nominal starter/substitute pairs of 57/33, 61/29 and 68/22 minutes. The top row is Chelsea midfielder Fàbregas, with 646 qualifying passes and approximately 2,309.57 minutes, giving 25.1736 per 90. This ranks the single forward-pass metric. The two-metric shortlist below uses a separate ranking.
 
 ## Automated checks
 
@@ -67,7 +90,7 @@ python team_profiles.py data --output team_profiles.csv
 
 Each CSV row covers one club's full 2017–18 league season. It includes match coverage, completed forward-pass and interception totals, and rates per match. Team totals include all events assigned to that club in its matches, across player roles. Every club has 38 matches, including Liverpool. The audit report stores the 20 profiles and checks their totals against the underlying event counts.
 
-Liverpool records 5,827 qualifying forward passes and 1,590 interception-tagged events, equivalent to 153.3421 and 41.8421 per match. These describe event activity in the covered season. Opponent possession, game state and player roles affect these rates. The next step is to define how these team observations inform a role-specific recruitment brief.
+Liverpool records 5,827 qualifying forward passes and 1,590 interception-tagged events, equivalent to 153.3421 and 41.8421 per match. These describe event activity in the covered season. Opponent possession, game state and player roles affect these rates. The recruitment report presents these figures alongside the analyst's chosen weights.
 
 ## Midfield recruitment brief
 
