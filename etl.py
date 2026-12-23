@@ -118,13 +118,27 @@ def publish_snapshot(tables, output_root, provenance):
     return target
 
 
-def run_etl(data_dir, output_root, min_minutes=DEFAULT_MINUTES):
+def load_audited_inputs(data_dir, audit_path=Path(__file__).with_name("audit_report.json")):
+    """Compare the bytes we parse with the reviewed Wyscout release."""
+    reference = json.loads(audit_path.read_text(encoding="utf-8"))["sources"]
     records = []
     sources = {}
     for name in INPUT_FILES:
+        expected = reference.get(name, {}).get("sha256")
+        if not expected:
+            raise ValueError(f"Missing reference checksum for {name} in {audit_path}")
         payload = (data_dir / name).read_bytes()
         sources[name] = digest(payload)
+        if sources[name] != expected:
+            raise ValueError(f"Source checksum mismatch for {name}. "
+                             f"Expected {expected}, got {sources[name]}. "
+                             "Download the audited release into a clean data directory.")
         records.append(json.loads(payload.decode("utf-8-sig")))
+    return records, sources
+
+
+def run_etl(data_dir, output_root, min_minutes=DEFAULT_MINUTES):
+    records, sources = load_audited_inputs(data_dir)
     matches, events, players, teams = records
     if len(matches) != 380 or {match["seasonId"] for match in matches} != {181150}:
         raise ValueError("Expected the full 2017–18 English league season")

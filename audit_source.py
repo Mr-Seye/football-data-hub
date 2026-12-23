@@ -118,13 +118,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data_dir", type=Path)
     parser.add_argument("--download", action="store_true")
-    parser.add_argument("--output", type=Path, default=Path("audit_report.json"))
+    parser.add_argument("--output", type=Path, help="Defaults to audit_report.json inside data_dir")
     args = parser.parse_args()
+    output = args.output or args.data_dir / "audit_report.json"
     if args.download:
         download(args.data_dir)
     result = audit(args.data_dir)
-    args.output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Audited {result['matches']} matches and {result['events']} events")
+    output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"Audited {result['matches']} matches and {result['events']} events in {output}")
 
 
 if __name__ == "__main__":
